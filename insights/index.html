@@ -40,7 +40,9 @@
     .nav a:not(.nav-cta):after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--saffron);transition:.3s}
     .nav a:not(.nav-cta):hover:after{width:100%}
     .nav a:hover{color:#fff}
-    .nav .nav-cta{background:var(--saffron);color:var(--ink);padding:11px 20px;border-radius:999px;font-weight:800;transition:.3s}
+    .nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--saffron);color:var(--ink);padding:11px 20px;border:1px solid transparent;border-radius:999px;font-weight:800;line-height:1.2;white-space:nowrap;transition:transform .25s,box-shadow .25s,background .25s}
+    .nav .nav-cta:hover{color:var(--ink);background:#ffc04d;transform:translateY(-2px);box-shadow:0 12px 24px -8px rgba(255,176,32,.6)}
+    .nav .nav-cta span{display:inline-block;flex:0 0 auto}
     .menu-toggle{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px;align-items:center;justify-content:center;flex-direction:column;gap:5px}
     .menu-toggle span{display:block;width:22px;height:2px;background:#fff;border-radius:2px}
     .eyebrow{display:flex;align-items:center;gap:10px;color:var(--violet);font:800 .72rem Manrope,sans-serif;letter-spacing:.19em;text-transform:uppercase}
@@ -198,6 +200,29 @@
     const buildTabs=()=>{const categories=[...new Set(articles.map(a=>a.category||'Insights'))].sort();tabs.replaceChildren();const all=document.createElement('button');all.type='button';all.dataset.category='all';all.className='active';all.textContent='All topics';tabs.append(all);categories.forEach(category=>{const b=document.createElement('button');b.type='button';b.dataset.category=category;b.textContent=category;tabs.append(b);});tabs.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;activeCategory=b.dataset.category;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});};
     search.addEventListener('input',render);sort.addEventListener('change',render);
     fetch('articles.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Feed unavailable');return r.json();}).then(data=>{if(!Array.isArray(data))throw new Error('Invalid article feed');articles=data;articleCount.textContent=String(articles.length);buildTabs();render();}).catch(()=>{articleCount.textContent='—';count.textContent='Articles are temporarily unavailable';featured.replaceChildren(empty('We’re refreshing the reading room'));});
+  })();
+  </script>
+
+  <!-- Secure client-session bridge: expose account navigation without sharing client details. -->
+  <iframe id="quorista-session-bridge" title="Quorista account session" aria-hidden="true" tabindex="-1"
+    src="https://account.quoristaoverseas.in/session-bridge.html"
+    style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
+  <script>
+  (function () {
+    'use strict';
+    var frame = document.getElementById('quorista-session-bridge');
+    var accountLink = document.querySelector('.nav-cta');
+    if (!frame || !accountLink) return;
+    var defaultHref = accountLink.getAttribute('href');
+    window.addEventListener('message', function (event) {
+      if (event.origin !== 'https://account.quoristaoverseas.in' || event.source !== frame.contentWindow) return;
+      var message = event.data;
+      if (!message || message.type !== 'QUORISTA_CLIENT_SESSION' || typeof message.signedIn !== 'boolean') return;
+      accountLink.setAttribute('href', message.signedIn ? 'https://account.quoristaoverseas.in/' : defaultHref);
+      if (accountLink.firstChild && accountLink.firstChild.nodeType === Node.TEXT_NODE) {
+        accountLink.firstChild.nodeValue = message.signedIn ? 'My Account ' : 'Sign up / Log in ';
+      }
+    });
   })();
   </script>
 </body>
